@@ -3,462 +3,382 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud Food Prep Tracker</title>
+    <title>UK Food Prep Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 1rem;
-            background-color: #f4f7f6;
-            color: #333;
-        }
-
-        h1 { text-align: center; margin-bottom: 20px; color: #2c3e50; }
-
-        /* --- TOOLBAR --- */
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn-tool {
-            padding: 8px 15px;
-            border: 1px solid #bdc3c7;
-            background: #ecf0f1;
-            cursor: pointer;
-            border-radius: 20px;
-            font-size: 13px;
-            transition: background 0.2s;
-        }
-
-        .btn-tool:hover { background: #dce4e6; }
-
-        #status-msg {
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 15px;
-            height: 20px;
-            font-weight: bold;
-        }
-
-        /* --- SETTINGS PANEL --- */
-        #settings-panel {
-            display: none;
-            background: #fff;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .settings-group { margin-bottom: 15px; }
-        .settings-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 12px; color: #7f8c8d;}
-        .settings-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .main-container { max-width: 700px; margin: 30px auto; }
+        .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: none; margin-bottom: 20px; }
         
-        .save-btn {
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
+        .food-item { 
+            border: 1px solid rgba(0, 0, 0, 0.08); 
+            border-left-width: 6px !important;
+            margin-bottom: 12px; 
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.2s ease;
         }
-
-        /* --- INPUT AREA --- */
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 2rem;
-            padding: 15px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        
+        .food-item.completed { 
+            border-left-color: #198754 !important; 
+            background-color: #f8fff9; 
         }
-
-        input#food-input {
-            flex-grow: 1;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #bdc3c7;
-            border-radius: 6px;
+        
+        .food-item.empty { 
+            border-left-color: #dc3545 !important; 
         }
-
-        input#target-input {
-            width: 70px;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #bdc3c7;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        button#add-btn {
-            padding: 10px 25px;
-            background-color: #2c3e50;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        /* --- LIST ITEMS --- */
-        ul { list-style: none; padding: 0; }
-
-        .food-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: white;
-            margin-bottom: 12px;
-            padding: 15px 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-            border-left: 5px solid transparent;
-        }
-
-        .food-item.completed {
-            background-color: #f0fff4; 
-            border-left: 5px solid #27ae60;
-        }
-
-        .food-item.empty {
-            border-left: 5px solid #e74c3c;
-        }
-
-        .item-info {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .item-name {
-            font-size: 18px;
-            font-weight: 700;
-            color: #2c3e50;
-            text-transform: capitalize;
-        }
-
-        .item-meta {
-            font-size: 13px;
-            color: #7f8c8d;
-            display: flex;
-            gap: 15px;
+        
+        .food-item.in-progress { 
+            border-left-color: #0d6efd !important; 
         }
 
         .run-out-date {
-            color: #d35400; /* Orange color for date */
+            color: #fd7e14;
             font-weight: 600;
         }
 
-        .controls {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .btn-control {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            font-size: 20px;
-            font-weight: bold;
-            cursor: pointer;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%; 
-            transition: background 0.1s;
-        }
+        .monospace { font-family: monospace; }
         
-        .btn-control:active { transform: scale(0.95); }
-        .minus { color: #e74c3c; }
-        .plus { color: #27ae60; }
-
-        .count-display {
-            font-size: 18px;
-            font-weight: bold;
-            min-width: 50px;
-            text-align: center;
-            font-family: monospace;
-        }
-        
-        .delete-btn {
-            margin-left: 15px;
-            color: #bdc3c7;
-            cursor: pointer;
-            font-size: 16px;
-            border: none;
-            background: none;
-            transition: color 0.2s;
-        }
-        .delete-btn:hover { color: #c0392b; }
-
+        /* IFrame Embedded Styles */
+        body.embedded { background-color: transparent; }
+        body.embedded .main-container { margin: 15px auto; }
+        body.embedded #header-row { display: none !important; }
+        body.embedded #toolbar-card { display: none !important; }
     </style>
 </head>
 <body>
 
-    <h1>🇬🇧 UK Food Prep Tracker</h1>
-
-    <div class="toolbar">
-        <button class="btn-tool" onclick="toggleSettings()">⚙️ Settings</button>
-        <button class="btn-tool" onclick="resetWeek()">🔄 Reset Week</button>
-        <button class="btn-tool" onclick="syncDown()">☁️⬇️ Load</button>
-        <button class="btn-tool" onclick="syncUp()">☁️⬆️ Save</button>
-    </div>
-
-    <div id="status-msg"></div>
-
-    <div id="settings-panel">
-        <h3>JSONBin Configuration</h3>
-        <div class="settings-group">
-            <label>Master API Key (X-Master-Key)</label>
-            <input type="password" id="api-key" placeholder="Paste your API Key here">
+<div class="container main-container">
+    <div id="header-row" class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="m-0"><i class="fas fa-utensils text-primary"></i> Food Prep Tracker</h3>
+        <div>
+            <button class="btn btn-outline-danger btn-sm me-1" onclick="resetWeek()">
+                <i class="fas fa-redo"></i> Reset Week
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="toggleSettings()">
+                <i class="fas fa-cog"></i> Settings
+            </button>
         </div>
-        <div class="settings-group">
-            <label>Bin ID</label>
-            <input type="text" id="bin-id" placeholder="Paste your Bin ID here">
+    </div>
+
+    <!-- TOOLBAR (Hidden when embedded) -->
+    <div id="toolbar-card" class="card p-3 mb-3">
+        <div class="d-flex gap-2 justify-content-between align-items-center">
+            <div class="text-muted small">
+                <i class="fas fa-info-circle"></i> Sync weekly meal prep to save API requests.
+            </div>
+            <div>
+                <button class="btn btn-outline-primary btn-sm" onclick="syncDown()">
+                    <i class="fas fa-cloud-download-alt"></i> Load
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="syncUp()">
+                    <i class="fas fa-cloud-upload-alt"></i> Save
+                </button>
+            </div>
         </div>
-        <button class="save-btn" onclick="saveSettings()">Save Configuration</button>
     </div>
 
-    <div class="input-group">
-        <input type="text" id="food-input" placeholder="Item Name (e.g. Chicken)">
-        <input type="number" id="target-input" value="5" min="1" placeholder="Goal">
-        <button id="add-btn" onclick="addItem()">Add</button>
+    <!-- STATUS MESSAGE -->
+    <div id="status-msg" class="text-center fw-bold mb-3 small" style="height: 20px;"></div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settings-panel" class="card p-4 mb-3" style="display: none;">
+        <h5>JSONBin Configuration</h5>
+        <hr class="mt-1">
+        <div class="mb-3">
+            <label class="form-label">Master API Key (X-Master-Key)</label>
+            <input type="password" id="api-key" class="form-control" placeholder="Paste your API Key here">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Bin ID</label>
+            <input type="text" id="bin-id" class="form-control" placeholder="Paste your Bin ID here">
+        </div>
+        <button class="btn btn-success w-100" onclick="saveSettings()">Save Configuration</button>
     </div>
 
-    <ul id="prep-list"></ul>
+    <!-- INPUT PANEL -->
+    <div class="card p-4">
+        <div class="row g-2">
+            <div class="col-7 col-sm-8">
+                <input type="text" id="food-input" class="form-control" placeholder="Item Name (e.g. Chicken)">
+            </div>
+            <div class="col-2 col-sm-2">
+                <input type="number" id="target-input" class="form-control text-center" value="5" min="1" placeholder="Goal">
+            </div>
+            <div class="col-3 col-sm-2 d-grid">
+                <button id="add-btn" class="btn btn-primary" onclick="addItem()">Add</button>
+            </div>
+        </div>
+    </div>
 
-    <script>
-        // State
-        let prepItems = JSON.parse(localStorage.getItem('prepItems')) || [];
-        
-        // DOM Elements
-        const list = document.getElementById('prep-list');
-        const input = document.getElementById('food-input');
-        const targetInput = document.getElementById('target-input');
-        const settingsPanel = document.getElementById('settings-panel');
-        const statusMsg = document.getElementById('status-msg');
-        
-        // Settings Inputs
-        const apiKeyInput = document.getElementById('api-key');
-        const binIdInput = document.getElementById('bin-id');
+    <!-- PREP LIST -->
+    <div id="prep-list-container">
+        <ul id="prep-list" class="list-unstyled"></ul>
+    </div>
+</div>
 
-        // Load Settings on Start
-        function loadSettings() {
-            apiKeyInput.value = localStorage.getItem('jsonbin_key') || '';
-            binIdInput.value = localStorage.getItem('jsonbin_id') || '';
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // State
+    let prepItems = JSON.parse(localStorage.getItem('prepItems')) || [];
+    
+    // DOM Elements
+    const list = document.getElementById('prep-list');
+    const input = document.getElementById('food-input');
+    const targetInput = document.getElementById('target-input');
+    const settingsPanel = document.getElementById('settings-panel');
+    const statusMsg = document.getElementById('status-msg');
+    
+    // Settings Inputs
+    const apiKeyInput = document.getElementById('api-key');
+    const binIdInput = document.getElementById('bin-id');
+
+    // --- INITIALIZATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+        // Embed detection
+        if (window.self !== window.top) {
+            document.body.classList.add('embedded');
         }
 
-        // --- CORE FUNCTIONS ---
-
-        // Helper: Calculate Date based on count (1 item = 1 day)
-        function getRunOutDate(daysLeft) {
-            if (daysLeft <= 0) return "Out of stock";
-            
-            const date = new Date();
-            // Add days to current date
-            date.setDate(date.getDate() + daysLeft);
-            
-            // Format for UK: "Mon 10 Feb"
-            const options = { weekday: 'short', day: 'numeric', month: 'short' };
-            return "Lasts until: " + date.toLocaleDateString('en-GB', options);
-        }
-
-        function renderList() {
-            list.innerHTML = '';
-            prepItems.forEach((item, index) => {
-                const target = item.target || 5;
-                const isComplete = item.count >= target;
-                const isEmpty = item.count === 0;
-
-                // Determine styling class
-                let cssClass = 'food-item';
-                if (isComplete) cssClass += ' completed';
-                if (isEmpty) cssClass += ' empty';
-
-                const li = document.createElement('li');
-                li.className = cssClass;
-                
-                li.innerHTML = `
-                    <div class="item-info">
-                        <span class="item-name">${item.name}</span>
-                        <div class="item-meta">
-                            <span>Goal: ${target}</span>
-                            <span class="run-out-date">📅 ${getRunOutDate(item.count)}</span>
-                        </div>
-                    </div>
-                    <div class="controls">
-                        <button class="btn-control minus" onclick="changeCount(${index}, -1)">&#8722;</button>
-                        
-                        <span class="count-display" style="color: ${isComplete ? '#27ae60' : '#333'}">
-                            ${item.count}/${target}
-                        </span>
-
-                        <button class="btn-control plus" onclick="changeCount(${index}, 1)">&#43;</button>
-                    </div>
-                    <button class="delete-btn" onclick="deleteItem(${index})">🗑️</button>
-                `;
-                list.appendChild(li);
-            });
-            localStorage.setItem('prepItems', JSON.stringify(prepItems));
-        }
-
-        function addItem() {
-            const name = input.value.trim();
-            const target = parseInt(targetInput.value) || 5;
-
-            if (name === '') return;
-
-            prepItems.push({ 
-                name: name, 
-                count: 0,
-                target: target 
-            });
-            
-            renderList();
-            input.value = '';
-            targetInput.value = '5';
-        }
-
-        function changeCount(index, change) {
-            if (prepItems[index].count + change >= 0) {
-                prepItems[index].count += change;
-                renderList();
-            }
-        }
-
-        function resetWeek() {
-            if(confirm("Start a new week? This will set all counts to 0.")) {
-                prepItems.forEach(item => {
-                    item.count = 0;
-                });
-                renderList();
-                setStatus("New week started!", "#2980b9");
-            }
-        }
-
-        function deleteItem(index) {
-            prepItems.splice(index, 1);
-            renderList();
-        }
-
-        // --- CLOUD SYNC FUNCTIONS (JSONBIN) ---
-
-        function toggleSettings() {
-            const isHidden = settingsPanel.style.display === 'none';
-            settingsPanel.style.display = isHidden ? 'block' : 'none';
-        }
-
-        function saveSettings() {
-            localStorage.setItem('jsonbin_key', apiKeyInput.value.trim());
-            localStorage.setItem('jsonbin_id', binIdInput.value.trim());
-            setStatus('Configuration saved!', '#27ae60');
-            toggleSettings();
-        }
-
-        async function syncUp() {
-            const key = localStorage.getItem('jsonbin_key');
-            const binId = localStorage.getItem('jsonbin_id');
-
-            if (!key || !binId) {
-                setStatus('Error: Configure Settings first.', '#c0392b');
-                return;
-            }
-
-            setStatus('Syncing up to cloud...', '#333');
-
-            try {
-                const payload = {
-                    items: prepItems,
-                    lastUpdated: new Date().toLocaleString('en-GB')
-                };
-
-                const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Master-Key': key
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    setStatus('Successfully saved to cloud!', '#27ae60');
-                } else {
-                    setStatus('Error saving. Check settings.', '#c0392b');
-                }
-            } catch (error) {
-                setStatus('Network error.', '#c0392b');
-            }
-        }
-
-        async function syncDown() {
-            const key = localStorage.getItem('jsonbin_key');
-            const binId = localStorage.getItem('jsonbin_id');
-
-            if (!key || !binId) {
-                setStatus('Error: Configure Settings first.', '#c0392b');
-                return;
-            }
-
-            setStatus('Loading from cloud...', '#333');
-
-            try {
-                const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
-                    method: 'GET',
-                    headers: { 'X-Master-Key': key }
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    
-                    let newItems = [];
-                    // Support both JSONBin structures (array or wrapper object)
-                    if (data.record && data.record.items) {
-                        newItems = data.record.items;
-                    } else if (data.record && Array.isArray(data.record)) {
-                        newItems = data.record;
-                    }
-
-                    if (newItems) {
-                        prepItems = newItems;
-                        renderList();
-                        setStatus('List loaded successfully!', '#27ae60');
-                    }
-                } else {
-                    setStatus('Error loading. Check settings.', '#c0392b');
-                }
-            } catch (error) {
-                setStatus('Network error.', '#c0392b');
-            }
-        }
-
-        function setStatus(msg, color) {
-            statusMsg.textContent = msg;
-            statusMsg.style.color = color;
-            setTimeout(() => { statusMsg.textContent = ''; }, 3000);
-        }
-
-        // --- INITIALIZATION ---
         loadSettings();
         renderList();
 
-        input.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') addItem();
-        });
+        const key = localStorage.getItem('jsonbin_key');
+        const binId = localStorage.getItem('jsonbin_id');
 
-    </script>
+        if (key && binId) {
+            syncDown(); // Automatically download on start if configured
+        } else {
+            // Auto open settings if not embedded and missing keys
+            if (window.self === window.top) {
+                toggleSettings();
+            }
+        }
+    });
+
+    // Load Settings on Start
+    function loadSettings() {
+        apiKeyInput.value = localStorage.getItem('jsonbin_key') || '';
+        binIdInput.value = localStorage.getItem('jsonbin_id') || '';
+    }
+
+    // --- CORE FUNCTIONS ---
+
+    // Helper: Calculate Date based on count (1 item = 1 day)
+    function getRunOutDate(daysLeft) {
+        if (daysLeft <= 0) return "Out of stock";
+        
+        const date = new Date();
+        // Add days to current date
+        date.setDate(date.getDate() + daysLeft);
+        
+        // Format for UK: "Mon 10 Feb"
+        const options = { weekday: 'short', day: 'numeric', month: 'short' };
+        return "Lasts until: " + date.toLocaleDateString('en-GB', options);
+    }
+
+    function renderList() {
+        list.innerHTML = '';
+        prepItems.forEach((item, index) => {
+            const target = item.target || 5;
+            const isComplete = item.count >= target;
+            const isEmpty = item.count === 0;
+
+            // Determine styling class
+            let cssClass = 'food-item card p-3';
+            if (isComplete) {
+                cssClass += ' completed';
+            } else if (isEmpty) {
+                cssClass += ' empty';
+            } else {
+                cssClass += ' in-progress';
+            }
+
+            const li = document.createElement('li');
+            li.className = cssClass;
+            
+            li.innerHTML = `
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="mb-1 text-capitalize fw-bold text-dark">${item.name}</h5>
+                        <div class="text-muted small">
+                            <span class="me-3">Goal: ${target}</span>
+                            <span class="run-out-date"><i class="far fa-calendar-alt"></i> ${getRunOutDate(item.count)}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-outline-danger btn-sm px-2" onclick="changeCount(${index}, -1)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        
+                        <span class="fs-5 fw-bold monospace mx-1" style="min-width: 45px; text-align: center; color: ${isComplete ? '#198754' : '#212529'}">
+                            ${item.count}/${target}
+                        </span>
+
+                        <button class="btn btn-outline-success btn-sm px-2" onclick="changeCount(${index}, 1)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        
+                        <button class="btn btn-link text-muted p-0 ms-2" onclick="deleteItem(${index})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+        localStorage.setItem('prepItems', JSON.stringify(prepItems));
+    }
+
+    function addItem() {
+        const name = input.value.trim();
+        const target = parseInt(targetInput.value) || 5;
+
+        if (name === '') return;
+
+        prepItems.push({ 
+            name: name, 
+            count: 0,
+            target: target 
+        });
+        
+        renderList();
+        input.value = '';
+        targetInput.value = '5';
+    }
+
+    function changeCount(index, change) {
+        if (prepItems[index].count + change >= 0) {
+            prepItems[index].count += change;
+            renderList();
+        }
+    }
+
+    function resetWeek() {
+        if(confirm("Start a new week? This will set all counts to 0.")) {
+            prepItems.forEach(item => {
+                item.count = 0;
+            });
+            renderList();
+            setStatus("New week started!", "#0d6efd");
+        }
+    }
+
+    function deleteItem(index) {
+        if (confirm(`Delete ${prepItems[index].name}?`)) {
+            prepItems.splice(index, 1);
+            renderList();
+        }
+    }
+
+    // --- CLOUD SYNC FUNCTIONS (JSONBIN) ---
+
+    function toggleSettings() {
+        const isHidden = settingsPanel.style.display === 'none';
+        settingsPanel.style.display = isHidden ? 'block' : 'none';
+    }
+
+    function saveSettings() {
+        localStorage.setItem('jsonbin_key', apiKeyInput.value.trim());
+        localStorage.setItem('jsonbin_id', binIdInput.value.trim());
+        setStatus('Configuration saved!', '#198754');
+        toggleSettings();
+        syncDown(); // Fetch with new config
+    }
+
+    async function syncUp() {
+        // Refresh keys
+        const key = localStorage.getItem('jsonbin_key');
+        const binId = localStorage.getItem('jsonbin_id');
+
+        if (!key || !binId) {
+            setStatus('Error: Configure Settings first.', '#dc3545');
+            return;
+        }
+
+        setStatus('Syncing up to cloud...', '#0dcaf0');
+
+        try {
+            const payload = {
+                items: prepItems,
+                lastUpdated: new Date().toLocaleString('en-GB')
+            };
+
+            const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': key
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                setStatus('Successfully saved to cloud!', '#198754');
+            } else {
+                setStatus('Error saving. Check settings.', '#dc3545');
+            }
+        } catch (error) {
+            setStatus('Network error.', '#dc3545');
+        }
+    }
+
+    async function syncDown() {
+        const key = localStorage.getItem('jsonbin_key');
+        const binId = localStorage.getItem('jsonbin_id');
+
+        if (!key || !binId) {
+            if (window.self === window.top) {
+                setStatus('Error: Configure Settings first.', '#dc3545');
+            }
+            return;
+        }
+
+        setStatus('Loading from cloud...', '#0dcaf0');
+
+        try {
+            const response = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+                method: 'GET',
+                headers: { 'X-Master-Key': key }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                
+                let newItems = [];
+                if (data.record && data.record.items) {
+                    newItems = data.record.items;
+                } else if (data.record && Array.isArray(data.record)) {
+                    newItems = data.record;
+                }
+
+                if (newItems) {
+                    prepItems = newItems;
+                    renderList();
+                    setStatus('List loaded successfully!', '#198754');
+                }
+            } else {
+                setStatus('Error loading. Check settings.', '#dc3545');
+            }
+        } catch (error) {
+            setStatus('Network error.', '#dc3545');
+        }
+    }
+
+    function setStatus(msg, color) {
+        statusMsg.textContent = msg;
+        statusMsg.style.color = color;
+        setTimeout(() => { statusMsg.textContent = ''; }, 3000);
+    }
+
+    input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            addItem();
+        }
+    });
+
+</script>
 </body>
 </html>
